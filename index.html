@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Vui Lớp 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Baloo 2', 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #FF9A9E, #FECFEF, #A1C4FD, #C2E9FB);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            border-radius: 24px;
+        }
+        .btn-3d {
+            transition: all 0.15s ease;
+            position: relative;
+            top: 0;
+        }
+        .btn-3d:active {
+            top: 4px;
+            box-shadow: 0 0px 0 0 transparent !important;
+            transform: translateY(2px);
+        }
+        .screen { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .shake { animation: shake 0.3s ease-in-out; }
+        .emoji-fly {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: flyUp 1s ease-out forwards;
+            z-index: 100;
+        }
+        @keyframes flyUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased p-4 sm:p-6 flex flex-col items-center justify-center min-h-screen relative pb-20">
+
+    <!-- Header Điểm số (Hiển thị mọi nơi trừ màn hình quiz đang chạy để đỡ rối) -->
+    <div id="globalHeader" class="fixed top-4 right-4 z-50 glass-panel px-4 py-2 flex items-center gap-3 font-bold text-lg text-indigo-700 shadow-lg">
+        <div><i class="fa-solid fa-star text-yellow-400"></i> <span id="displayScore">0</span></div>
+        <div class="w-[2px] h-6 bg-indigo-200"></div>
+        <div class="text-sm"><i class="fa-solid fa-fire text-orange-500"></i> Hôm nay: <span id="displayDailyScore">0</span></div>
+    </div>
+
+    <div class="w-full max-w-md w-[400px] max-w-full relative z-10">
+
+        <!-- MÀN HÌNH 1: TRANG CHỦ -->
+        <div id="screen-home" class="screen active">
+            <div class="text-center mb-6">
+                <img src="https://placehold.co/120x120/FF9A9E/ffffff?text=HV+6&font=Montserrat" alt="Logo" class="mx-auto rounded-full shadow-lg mb-4 border-4 border-white popIn" style="animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-600 drop-shadow-sm leading-tight">HỌC VUI LỚP 6</h1>
+                <p class="text-lg text-indigo-800 font-semibold mt-2">Chào bạn! Hôm nay mình học gì nào? 🚀</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <button onclick="navigate('subject-select', {action: 'quiz'})" class="btn-3d w-full bg-gradient-to-r from-blue-400 to-blue-600 text-white p-4 rounded-2xl shadow-[0_6px_0_0_#1e3a8a] text-xl font-bold flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-pen-nib text-2xl"></i> Làm bài trắc nghiệm
+                </button>
+                <button onclick="navigate('games-menu')" class="btn-3d w-full bg-gradient-to-r from-green-400 to-green-600 text-white p-4 rounded-2xl shadow-[0_6px_0_0_#14532d] text-xl font-bold flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-gamepad text-2xl"></i> Chơi game học tập
+                </button>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="navigate('daily-tasks')" class="btn-3d bg-gradient-to-r from-orange-400 to-orange-500 text-white p-4 rounded-2xl shadow-[0_6px_0_0_#9a3412] text-lg font-bold flex flex-col items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-3xl"></i> Nhiệm vụ
+                    </button>
+                    <button onclick="navigate('profile')" class="btn-3d bg-gradient-to-r from-purple-400 to-purple-600 text-white p-4 rounded-2xl shadow-[0_6px_0_0_#4c1d95] text-lg font-bold flex flex-col items-center gap-2">
+                        <i class="fa-solid fa-medal text-3xl"></i> Hồ sơ & Điểm
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH CHỌN MÔN HỌC -->
+        <div id="screen-subject-select" class="screen">
+            <div class="glass-panel p-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <button onclick="goBack()" class="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center text-indigo-600 hover:bg-indigo-50"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h2 class="text-2xl font-bold text-indigo-800" id="subjectSelectTitle">Chọn Môn Học</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-4" id="subjectGrid">
+                    <!-- JS sẽ render các môn học ở đây -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH LÀM TRẮC NGHIỆM -->
+        <div id="screen-quiz" class="screen">
+            <div class="glass-panel p-6 relative">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="quizSubjectBadge" class="bg-indigo-100 text-indigo-800 text-sm font-bold px-3 py-1 rounded-full">Toán</span>
+                    <span class="font-bold text-gray-500">Câu <span id="currentQNum">1</span>/10</span>
+                </div>
+                
+                <!-- Progress bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                    <div id="quizProgress" class="bg-gradient-to-r from-green-400 to-blue-500 h-2.5 rounded-full" style="width: 10%"></div>
+                </div>
+
+                <div id="questionContainer" class="mb-6 min-h-[100px] flex items-center">
+                    <h3 id="questionText" class="text-xl font-bold text-gray-800 leading-snug">Câu hỏi sẽ hiện ở đây?</h3>
+                </div>
+
+                <div id="optionsContainer" class="flex flex-col gap-3 relative">
+                    <!-- JS sẽ render nút đáp án -->
+                </div>
+
+                <!-- Phản hồi khi chọn đáp án -->
+                <div id="feedbackBox" class="hidden mt-6 p-4 rounded-xl border-2">
+                    <div class="flex items-start gap-3">
+                        <div id="feedbackIcon" class="text-3xl mt-1"></div>
+                        <div>
+                            <h4 id="feedbackTitle" class="font-bold text-lg mb-1"></h4>
+                            <p id="feedbackText" class="text-gray-700 text-sm mb-3"></p>
+                            <div id="feedbackActions" class="flex gap-2">
+                                <button id="btnLearnMore" onclick="showExplanation()" class="hidden btn-3d bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-bold text-sm shadow-[0_4px_0_0_#93c5fd]">📚 Xem giải thích</button>
+                                <button onclick="nextQuestion()" class="btn-3d bg-indigo-500 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-[0_4px_0_0_#3730a3]">Tiếp theo <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH KẾT QUẢ TRẮC NGHIỆM -->
+        <div id="screen-quiz-result" class="screen">
+            <div class="glass-panel p-8 text-center">
+                <div id="resultIcon" class="text-6xl mb-4 popIn">🏆</div>
+                <h2 class="text-3xl font-extrabold text-indigo-800 mb-2">Hoàn Thành!</h2>
+                <p class="text-gray-600 font-semibold mb-6">Em đã hoàn thành bài tập môn <span id="resultSubject" class="text-indigo-600"></span></p>
+                
+                <div class="bg-indigo-50 rounded-2xl p-6 mb-6 inline-block w-full">
+                    <div class="text-5xl font-black text-indigo-600 mb-2" id="resultScore">8/10</div>
+                    <div class="text-lg font-bold text-gray-700" id="resultComment">Khá tốt!</div>
+                    <div class="mt-4 text-green-600 font-bold bg-green-100 py-2 rounded-lg"><i class="fa-solid fa-coins"></i> +<span id="resultPointsEarned">0</span> điểm</div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <button onclick="navigate('subject-select', {action: 'quiz'})" class="btn-3d bg-indigo-500 text-white p-3 rounded-xl font-bold shadow-[0_4px_0_0_#3730a3]">Làm bài khác</button>
+                    <button onclick="navigate('home')" class="btn-3d bg-gray-200 text-gray-700 p-3 rounded-xl font-bold shadow-[0_4px_0_0_#9ca3af]">Về trang chủ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH MENU TRÒ CHƠI -->
+        <div id="screen-games-menu" class="screen">
+            <div class="glass-panel p-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <button onclick="navigate('home')" class="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center text-green-600"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h2 class="text-2xl font-bold text-green-800">Khu Vui Chơi</h2>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <button onclick="navigate('subject-select', {action: 'quick-answer'})" class="btn-3d bg-gradient-to-r from-red-400 to-pink-500 text-white p-4 rounded-xl shadow-[0_5px_0_0_#9f1239] flex items-center gap-4 text-left">
+                        <div class="text-4xl">⏱️</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Đáp Án Nhanh</h3>
+                            <p class="text-sm opacity-90">20 giây cho mỗi câu hỏi!</p>
+                        </div>
+                    </button>
+                    <button onclick="navigate('game-doors')" class="btn-3d bg-gradient-to-r from-purple-400 to-indigo-500 text-white p-4 rounded-xl shadow-[0_5px_0_0_#3730a3] flex items-center gap-4 text-left">
+                        <div class="text-4xl">🚪</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Ô Cửa Bí Mật</h3>
+                            <p class="text-sm opacity-90">Mở 6 ô cửa để tìm kho báu kiến thức.</p>
+                        </div>
+                    </button>
+                    <button onclick="navigate('game-match')" class="btn-3d bg-gradient-to-r from-teal-400 to-emerald-500 text-white p-4 rounded-xl shadow-[0_5px_0_0_#065f46] flex items-center gap-4 text-left">
+                        <div class="text-4xl">🧩</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Ghép Kiến Thức</h3>
+                            <p class="text-sm opacity-90">Nối khái niệm với định nghĩa đúng.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH GAME 1: ĐÁP ÁN NHANH -->
+        <div id="screen-quick-answer" class="screen">
+             <div class="glass-panel p-6 relative">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="endQuickAnswer()" class="text-gray-500 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    <div class="font-bold text-red-500 text-xl flex items-center gap-2"><i class="fa-solid fa-clock"></i> <span id="quickTimer">20</span>s</div>
+                </div>
+                <!-- Time Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+                    <div id="quickTimeBar" class="bg-red-500 h-2 rounded-full transition-all duration-1000 linear" style="width: 100%"></div>
+                </div>
+
+                <div id="quickQContainer" class="mb-6 text-center">
+                    <h3 id="quickQText" class="text-xl font-bold text-gray-800">Câu hỏi?</h3>
+                </div>
+                <div id="quickOptions" class="grid grid-cols-1 gap-3 relative"></div>
+             </div>
+        </div>
+
+        <!-- MÀN HÌNH GAME 2: Ô CỬA BÍ MẬT -->
+        <div id="screen-game-doors" class="screen">
+            <div class="glass-panel p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="navigate('games-menu')" class="text-gray-500"><i class="fa-solid fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-xl font-bold text-purple-800">Ô Cửa Bí Mật</h2>
+                    <div class="text-purple-600 font-bold"><i class="fa-solid fa-star"></i> <span id="doorsScore">0</span></div>
+                </div>
+                <p class="text-center text-sm text-gray-600 mb-4">Hãy chọn một ô cửa để mở câu hỏi ngẫu nhiên!</p>
+                
+                <div id="doorsGrid" class="grid grid-cols-2 gap-4">
+                    <!-- Render 6 ô cửa -->
+                </div>
+                <button onclick="initDoorsGame()" class="mt-6 w-full text-purple-500 font-bold underline text-sm">Chơi lại ván mới</button>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH GAME 3: GHÉP KIẾN THỨC -->
+        <div id="screen-game-match" class="screen">
+            <div class="glass-panel p-4 sm:p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="navigate('games-menu')" class="text-gray-500"><i class="fa-solid fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-xl font-bold text-teal-800">Ghép Kiến Thức</h2>
+                    <div class="text-teal-600 font-bold"><i class="fa-solid fa-check-double"></i> <span id="matchScore">0</span>/5</div>
+                </div>
+                <p class="text-center text-sm text-gray-600 mb-4">Chọn 1 thẻ màu xanh và 1 thẻ màu vàng tương ứng.</p>
+                
+                <div class="flex justify-between gap-2">
+                    <div id="matchLeft" class="flex flex-col gap-2 w-1/2"></div>
+                    <div id="matchRight" class="flex flex-col gap-2 w-1/2"></div>
+                </div>
+                <button onclick="initMatchGame()" class="mt-6 w-full text-teal-500 font-bold underline text-sm text-center">Xáo trộn ván mới</button>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH NHIỆM VỤ HÔM NAY -->
+        <div id="screen-daily-tasks" class="screen">
+            <div class="glass-panel p-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <button onclick="navigate('home')" class="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center text-orange-600"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h2 class="text-2xl font-bold text-orange-800">Nhiệm Vụ Hôm Nay</h2>
+                </div>
+                
+                <div class="bg-orange-50 rounded-xl p-4 mb-4 border border-orange-200 text-center">
+                    <p class="text-sm text-orange-800">Mỗi nhiệm vụ hoàn thành được +20 điểm!</p>
+                </div>
+
+                <div id="taskList" class="flex flex-col gap-3">
+                    <!-- Nhiệm vụ được render bằng JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH HỒ SƠ & TÍCH ĐIỂM -->
+        <div id="screen-profile" class="screen">
+            <div class="glass-panel p-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <button onclick="navigate('home')" class="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center text-purple-600"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h2 class="text-2xl font-bold text-purple-800">Hồ Sơ Của Bạn</h2>
+                </div>
+
+                <div class="text-center mb-6">
+                    <div class="w-24 h-24 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full mx-auto flex items-center justify-center text-4xl shadow-lg border-4 border-white mb-3 text-white font-bold">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Danh hiệu: <span id="profileTitle" class="text-purple-600">Người mới bắt đầu</span></h3>
+                    <p class="text-gray-500 font-semibold mt-1">Tổng điểm: <span id="profileScore" class="text-yellow-500 font-bold text-xl">0</span></p>
+                </div>
+
+                <h4 class="font-bold text-gray-700 mb-3 border-b pb-2">Huy hiệu đạt được</h4>
+                <div class="grid grid-cols-4 gap-2 text-center" id="badgesContainer">
+                    <!-- Badges -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL GIẢI THÍCH KIẾN THỨC -->
+    <div id="modalExplanation" class="fixed inset-0 bg-black bg-opacity-60 z-[100] flex items-center justify-center hidden p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 relative popIn">
+            <button onclick="closeExplanation()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <div class="text-4xl text-blue-500 mb-3"><i class="fa-solid fa-lightbulb"></i></div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Góc Học Tập</h3>
+            <p id="explainContent" class="text-gray-600 leading-relaxed text-sm"></p>
+            <button onclick="closeExplanation()" class="mt-6 w-full btn-3d bg-blue-500 text-white p-3 rounded-xl font-bold shadow-[0_4px_0_0_#1d4ed8]">Đã hiểu!</button>
+        </div>
+    </div>
+
+    <!-- MODAL CÂU HỎI TRONG GAME Ô CỬA -->
+    <div id="modalDoorQuestion" class="fixed inset-0 bg-black bg-opacity-60 z-[100] flex items-center justify-center hidden p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 relative popIn">
+            <h3 class="text-lg font-bold text-gray-800 mb-4" id="doorQText">Câu hỏi</h3>
+            <div id="doorOptions" class="flex flex-col gap-2 relative"></div>
+            <button onclick="closeDoorModal()" class="mt-4 w-full text-gray-400 font-bold text-sm">Bỏ qua</button>
+        </div>
+    </div>
+
+    <!-- Bảng tên tác giả -->
+    <div class="absolute bottom-4 left-0 right-0 text-center z-0">
+        <div class="inline-block glass-panel px-4 py-2 text-xs font-semibold text-gray-700 shadow-sm">
+            App by: <span class="text-indigo-600 font-bold">Nguyễn Minh Khôi</span> & <span class="text-pink-600 font-bold">Phạm Hồng Hạnh</span><br>
+            <span class="text-gray-500">Lớp 6A1 THCS Điện Biên Đông</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. KHO DỮ LIỆU CÂU HỎI (160 câu - Cực kỳ gọn gàng để không bị ngắt)
+        // ==========================================
+        const subjectsData = {
+            'toan': [
+                { subject: 'Toán 6', q: "Số nguyên âm nhỏ nhất có 1 chữ số là:", opts: ["-1", "-9", "-10", "0"], answer: 1, hint: "Xa số 0 nhất về bên trái có 1 chữ số.", explain: "Số nguyên âm 1 chữ số gồm -1 đến -9. -9 nhỏ nhất." },
+                { subject: 'Toán 6', q: "Kết quả của: 5 - (-3) là:", opts: ["2", "-2", "8", "-8"], answer: 2, hint: "Trừ số âm là cộng số đối.", explain: "5 - (-3) = 5 + 3 = 8." },
+                { subject: 'Toán 6', q: "Phân số nào tối giản?", opts: ["2/4", "3/9", "5/7", "10/15"], answer: 2, hint: "Tử và mẫu chỉ chia hết cho 1.", explain: "ƯCLN(5,7) = 1 nên 5/7 tối giản." },
+                { subject: 'Toán 6', q: "Tập hợp các ước của 6 là:", opts: ["{1, 2, 3, 6}", "{0, 1, 2, 3, 6}", "{-6, -3, -2, -1, 1, 2, 3, 6}", "{2, 3}"], answer: 2, hint: "Bao gồm cả âm và dương.", explain: "6 chia hết cho ±1, ±2, ±3, ±6." },
+                { subject: 'Toán 6', q: "BCNN(4, 6) bằng bao nhiêu?", opts: ["2", "12", "24", "10"], answer: 1, hint: "Số nhỏ nhất chia hết cho cả 4 và 6.", explain: "BCNN(4,6) = 12." },
+                { subject: 'Toán 6', q: "ƯCLN(12, 18) bằng bao nhiêu?", opts: ["6", "3", "2", "36"], answer: 0, hint: "Số lớn nhất 12 và 18 đều chia hết.", explain: "ƯCLN(12, 18) = 6." },
+                { subject: 'Toán 6', q: "Số nguyên tố chẵn duy nhất là:", opts: ["0", "2", "4", "Không có"], answer: 1, hint: "Chỉ chia hết cho 1 và chính nó.", explain: "2 là số nguyên tố chẵn duy nhất." },
+                { subject: 'Toán 6', q: "Số chia hết cho cả 2 và 5 có tận cùng là:", opts: ["2", "5", "0", "Cả 2 và 5"], answer: 2, hint: "Đồng thời chia hết cho 10.", explain: "Tận cùng là 0 thì chia hết cho cả 2 và 5." },
+                { subject: 'Toán 6', q: "Trung điểm của đoạn thẳng AB là:", opts: ["Nằm giữa A, B", "Cách đều A, B", "Nằm giữa và cách đều A, B", "Bất kỳ"], answer: 2, hint: "Cần 2 điều kiện.", explain: "Vừa nằm giữa vừa cách đều." },
+                { subject: 'Toán 6', q: "Tập hợp N* là:", opts: ["{0; 1; 2;...}", "{1; 2; 3;...}", "{-1; 0;...}", "{0; 2; 4;...}"], answer: 1, hint: "N* là số tự nhiên khác 0.", explain: "N* bắt đầu từ 1." },
+                { subject: 'Toán 6', q: "Giá trị 2^3 là:", opts: ["5", "6", "8", "9"], answer: 2, hint: "2 x 2 x 2.", explain: "2^3 = 8." },
+                { subject: 'Toán 6', q: "Dấu hiệu chia hết cho 9:", opts: ["Tận cùng 9", "Tổng chữ số chia hết cho 9", "Chữ số cuối 0", "Tổng bằng 9"], answer: 1, hint: "Dựa vào tổng các chữ số.", explain: "Tổng các chữ số chia hết cho 9." },
+                { subject: 'Toán 6', q: "|-15| bằng:", opts: ["-15", "15", "0", "1"], answer: 1, hint: "Khoảng cách đến số 0.", explain: "Giá trị tuyệt đối luôn không âm, bằng 15." },
+                { subject: 'Toán 6', q: "Số đối của 7 là:", opts: ["1/7", "-7", "0", "-1/7"], answer: 1, hint: "Thêm dấu trừ.", explain: "Tổng hai số đối bằng 0, nên là -7." },
+                { subject: 'Toán 6', q: "Hình thoi có đặc điểm:", opts: ["4 góc vuông", "4 cạnh bằng nhau", "2 cạnh song song", "Không trục đối xứng"], answer: 1, hint: "Kéo lệch hình vuông.", explain: "Hình thoi có 4 cạnh bằng nhau." },
+                { subject: 'Toán 6', q: "3/4 + 1/4 = ?", opts: ["4/8", "3/16", "1", "3"], answer: 2, hint: "Cùng mẫu cộng tử.", explain: "4/4 = 1." },
+                { subject: 'Toán 6', q: "Hình bình hành có trục đối xứng không?", opts: ["1", "2", "4", "Không có"], answer: 3, hint: "Không gấp khớp được.", explain: "Chỉ có tâm đối xứng, không có trục." },
+                { subject: 'Toán 6', q: "Hình vuông có mấy trục đối xứng?", opts: ["1", "2", "3", "4"], answer: 3, hint: "Cả đường chéo và cạnh.", explain: "Có 4 trục đối xứng." },
+                { subject: 'Toán 6', q: "Chu vi HCN có a, b là:", opts: ["a + b", "(a + b)*2", "a*b", "a*b/2"], answer: 1, hint: "Dài cộng rộng nhân 2.", explain: "C = (a + b)*2." },
+                { subject: 'Toán 6', q: "Tia là hình:", opts: ["2 mút", "Giới hạn 1 đầu, kéo dài 1 đầu", "Kéo vô tận", "Đoạn thẳng"], answer: 1, hint: "Có điểm gốc.", explain: "Tia bị giới hạn bởi điểm gốc và kéo dài mãi về 1 phía." }
+            ],
+            'van': [
+                { subject: 'Ngữ văn 6', q: "'Thánh Gióng' phản ánh ước mơ gì?", opts: ["Chống ngoại xâm", "Chinh phục thiên nhiên", "Tình yêu", "Làm giàu"], answer: 0, hint: "Đánh giặc Ân.", explain: "Sức mạnh và ước mơ chiến thắng ngoại xâm." },
+                { subject: 'Ngữ văn 6', q: "Từ mượn tiếng Hán là?", opts: ["Trời đất", "Quốc gia", "Ruộng đồng", "Chó mèo"], answer: 1, hint: "Nước nhà.", explain: "'Quốc gia' là từ Hán Việt." },
+                { subject: 'Ngữ văn 6', q: "Truyện cổ tích đặc trưng bởi?", opts: ["Lịch sử", "Hoang đường, kì ảo", "Hiện đại", "Khoa học"], answer: 1, hint: "Phép thuật, tiên bụt.", explain: "Dùng yếu tố kì ảo thể hiện ước mơ công lý." },
+                { subject: 'Ngữ văn 6', q: "'Sơn Tinh, Thủy Tinh' giải thích hiện tượng?", opts: ["Lụt lội", "Núi lửa", "Hạn hán", "Động đất"], answer: 0, hint: "Thủy Tinh dâng nước.", explain: "Giải thích lũ lụt ở châu thổ sông Hồng." },
+                { subject: 'Ngữ văn 6', q: "Biện pháp nhân hóa là?", opts: ["Gọi tên khác", "Dùng từ chỉ người cho vật", "Phóng đại", "Lặp từ"], answer: 1, hint: "Gán tính người cho vật.", explain: "Dùng từ ngữ của người để tả đồ vật, con vật." },
+                { subject: 'Ngữ văn 6', q: "Ếch ngồi đáy giếng khuyên điều gì?", opts: ["Tự hào", "Không chủ quan, kiêu ngạo", "Khép kín", "Khám phá"], answer: 1, hint: "Coi trời bằng vung sẽ chịu hậu quả.", explain: "Khuyên khiêm tốn, mở rộng tầm nhìn." },
+                { subject: 'Ngữ văn 6', q: "Thầy bói xem voi phê phán gì?", opts: ["Xem động vật", "Mê tín", "Nhìn phiến diện", "Nói dối"], answer: 2, hint: "Sờ một bộ phận đoán toàn thể.", explain: "Phê phán cách đánh giá sự vật phiến diện." },
+                { subject: 'Ngữ văn 6', q: "'Lung linh' là loại từ gì?", opts: ["Từ đơn", "Từ ghép", "Từ láy", "Từ mượn"], answer: 2, hint: "Lặp âm 'l'.", explain: "Từ láy âm đầu." },
+                { subject: 'Ngữ văn 6', q: "Tác giả 'Đêm nay Bác không ngủ'?", opts: ["Tố Hữu", "Minh Huệ", "Viễn Phương", "Bằng Việt"], answer: 1, hint: "Tên có chữ Huệ.", explain: "Nhà thơ Minh Huệ." },
+                { subject: 'Ngữ văn 6', q: "Thơ lục bát gồm:", opts: ["6-8", "8-8", "7-8", "Tự do"], answer: 0, hint: "Lục = 6, Bát = 8.", explain: "Cặp câu 6 và 8 chữ." },
+                { subject: 'Ngữ văn 6', q: "Bài thơ 'Lượm' của ai?", opts: ["Minh Huệ", "Tố Hữu", "Trần Đăng Khoa", "Tế Hanh"], answer: 1, hint: "Nhà thơ cách mạng lớn.", explain: "Do Tố Hữu sáng tác." },
+                { subject: 'Ngữ văn 6', q: "Văn kể lại diễn biến gọi là?", opts: ["Miêu tả", "Tự sự", "Biểu cảm", "Nghị luận"], answer: 1, hint: "Kể chuyện (sự).", explain: "Văn tự sự trình bày chuỗi sự việc." },
+                { subject: 'Ngữ văn 6', q: "Tính từ dùng để:", opts: ["Chỉ hoạt động", "Chỉ đặc điểm, tính chất", "Chỉ tên", "Thay danh từ"], answer: 1, hint: "Đẹp, cao, gầy...", explain: "Tính từ chỉ đặc điểm của sự vật." },
+                { subject: 'Ngữ văn 6', q: "'Ăn quả nhớ kẻ trồng cây' là?", opts: ["Ca dao", "Tục ngữ", "Thành ngữ", "Truyện"], answer: 1, hint: "Đúc kết kinh nghiệm, bài học.", explain: "Là câu tục ngữ." },
+                { subject: 'Ngữ văn 6', q: "Văn miêu tả nhằm:", opts: ["Kể chuyện", "Tái hiện hình ảnh", "Bộc lộ cảm xúc", "Nêu ý kiến"], answer: 1, hint: "Vẽ lại bằng lời.", explain: "Giúp hình dung rõ nét về sự vật." },
+                { subject: 'Ngữ văn 6', q: "Từ ghép là?", opts: ["Rì rào", "Bàn ghế", "Lung linh", "Lấp lánh"], answer: 1, hint: "Cả 2 tiếng có nghĩa.", explain: "Ghép các tiếng có quan hệ ngữ nghĩa." },
+                { subject: 'Ngữ văn 6', q: "Từ đồng nghĩa là?", opts: ["Giống/gần giống nghĩa", "Trái nghĩa", "Giống âm", "Nhiều nghĩa"], answer: 0, hint: "Tương đồng.", explain: "Nghĩa giống hoặc gần giống nhau." },
+                { subject: 'Ngữ văn 6', q: "Động từ chỉ:", opts: ["Sự vật", "Tính chất", "Hoạt động, trạng thái", "Số lượng"], answer: 2, hint: "Chạy, nhảy...", explain: "Chỉ hoạt động, trạng thái." },
+                { subject: 'Ngữ văn 6', q: "Truyện Thạch Sanh là thể loại?", opts: ["Cổ tích", "Truyền thuyết", "Ngụ ngôn", "Thơ"], answer: 0, hint: "Có chằn tinh, phép màu.", explain: "Cổ tích thần kỳ." },
+                { subject: 'Ngữ văn 6', q: "Tác giả 'Dế Mèn phiêu lưu ký'?", opts: ["Nguyễn Nhật Ánh", "Tô Hoài", "Nam Cao", "Xuân Quỳnh"], answer: 1, hint: "Nhà văn thiếu nhi nổi tiếng.", explain: "Tác phẩm để đời của Tô Hoài." }
+            ],
+            'anh': [
+                { subject: 'Tiếng Anh 6', q: "She _____ to school every day.", opts: ["go", "going", "goes", "to go"], answer: 2, hint: "Hiện tại đơn, chủ ngữ She.", explain: "Với He/She/It ở HTĐ, động từ thêm s/es." },
+                { subject: 'Tiếng Anh 6', q: "Opposite of 'tall'?", opts: ["long", "short", "big", "small"], answer: 1, hint: "Trái nghĩa cao.", explain: "Tall >< Short." },
+                { subject: 'Tiếng Anh 6', q: "There _____ a book.", opts: ["is", "are", "be", "am"], answer: 0, hint: "A book là số ít.", explain: "There is + số ít." },
+                { subject: 'Tiếng Anh 6', q: "What are you doing? - I _____ TV.", opts: ["watch", "am watching", "watched", "watches"], answer: 1, hint: "Hiện tại tiếp diễn.", explain: "Hỏi V-ing thì trả lời am/is/are + V-ing." },
+                { subject: 'Tiếng Anh 6', q: "Plural of 'child'?", opts: ["childs", "children", "childes", "childrens"], answer: 1, hint: "Bất quy tắc.", explain: "Child -> Children." },
+                { subject: 'Tiếng Anh 6', q: "_____ do you have English? - On Monday.", opts: ["When", "Where", "Who", "What"], answer: 0, hint: "Hỏi thời gian.", explain: "When = Khi nào." },
+                { subject: 'Tiếng Anh 6', q: "I play football _____ the afternoon.", opts: ["in", "on", "at", "to"], answer: 0, hint: "Buổi trong ngày.", explain: "In the morning/afternoon/evening." },
+                { subject: 'Tiếng Anh 6', q: "A doctor works in a _____.", opts: ["school", "factory", "hospital", "farm"], answer: 2, hint: "Nơi chữa bệnh.", explain: "Doctor làm ở hospital." },
+                { subject: 'Tiếng Anh 6', q: "_____ you like chess? - Yes.", opts: ["Are", "Is", "Do", "Does"], answer: 2, hint: "Động từ thường 'like', chủ ngữ 'you'.", explain: "Mượn trợ động từ Do." },
+                { subject: 'Tiếng Anh 6', q: "The Nile is the _____ river.", opts: ["long", "longer", "longest", "most long"], answer: 2, hint: "So sánh nhất.", explain: "The + adj-est." },
+                { subject: 'Tiếng Anh 6', q: "You _____ ride too fast. Dangerous!", opts: ["must", "mustn't", "should", "can"], answer: 1, hint: "Cấm đoán.", explain: "Mustn't = Không được làm." },
+                { subject: 'Tiếng Anh 6', q: "_____ let's go to the cinema.", opts: ["Great", "OK", "Why", "No"], answer: 1, hint: "Đồng ý rủ rê.", explain: "OK, let's go." },
+                { subject: 'Tiếng Anh 6', q: "How _____ apples?", opts: ["much", "many", "often", "long"], answer: 1, hint: "Đếm được số nhiều.", explain: "How many + danh từ đếm được." },
+                { subject: 'Tiếng Anh 6', q: "How _____ milk?", opts: ["much", "many", "old", "far"], answer: 0, hint: "Không đếm được.", explain: "How much + danh từ không đếm được." },
+                { subject: 'Tiếng Anh 6', q: "We are _____ math now.", opts: ["study", "studies", "studying", "studied"], answer: 2, hint: "HTTD có 'now'.", explain: "To be + V-ing." },
+                { subject: 'Tiếng Anh 6', q: "What about _____ swimming?", opts: ["go", "to go", "going", "goes"], answer: 2, hint: "Sau giới từ.", explain: "What about + V-ing." },
+                { subject: 'Tiếng Anh 6', q: "My house is _____ to a bakery.", opts: ["near", "next", "behind", "under"], answer: 1, hint: "Đi kèm 'to'.", explain: "Next to = bên cạnh." },
+                { subject: 'Tiếng Anh 6', q: "A dog is _____ than a cat.", opts: ["big", "biger", "bigger", "biggest"], answer: 2, hint: "So sánh hơn, tính từ ngắn.", explain: "Gấp đôi phụ âm g -> bigger." },
+                { subject: 'Tiếng Anh 6', q: "He _____ TV every evening.", opts: ["watches", "watch", "is watching", "watched"], answer: 0, hint: "Thói quen (HTĐ).", explain: "He + V-es (watches)." },
+                { subject: 'Tiếng Anh 6', q: "Pass me the salt? - _____", opts: ["No", "Yes", "Here you are", "I can"], answer: 2, hint: "Khi đưa đồ.", explain: "Here you are = Của bạn đây." }
+            ],
+            'khtn': [
+                { subject: 'KHTN 6', q: "Thực vật quang hợp nhờ?", opts: ["Hô hấp", "Ánh sáng mặt trời", "Tiêu hóa", "Bài tiết"], answer: 1, hint: "Năng lượng từ tự nhiên.", explain: "Quang hợp cần ánh sáng mặt trời." },
+                { subject: 'KHTN 6', q: "Tế bào ĐV KHÔNG có?", opts: ["Màng", "Chất", "Nhân", "Lục lạp"], answer: 3, hint: "Tạo màu xanh.", explain: "Lục lạp chỉ có ở thực vật." },
+                { subject: 'KHTN 6', q: "Đơn vị đo độ dài chuẩn là?", opts: ["Kilogam", "Mét", "Lít", "Giây"], answer: 1, hint: "Đo khoảng cách.", explain: "Mét (m)." },
+                { subject: 'KHTN 6', q: "Dụng cụ đo nhiệt độ?", opts: ["Cân", "Thước", "Nhiệt kế", "Kính lúp"], answer: 2, hint: "Đo khi ốm.", explain: "Nhiệt kế." },
+                { subject: 'KHTN 6', q: "Thể rắn có đặc điểm?", opts: ["Không hình dạng", "Hình dạng, thể tích xác định", "Dễ nén", "Chảy"], answer: 1, hint: "Cứng, cố định.", explain: "Hình dạng và thể tích cố định." },
+                { subject: 'KHTN 6', q: "Lỏng sang khí gọi là?", opts: ["Ngưng tụ", "Đông đặc", "Nóng chảy", "Bay hơi"], answer: 3, hint: "Nước sôi.", explain: "Bay hơi/sôi." },
+                { subject: 'KHTN 6', q: "Sinh vật đơn bào?", opts: ["Chó", "Cây bàng", "Trùng roi", "Người"], answer: 2, hint: "Chỉ 1 tế bào.", explain: "Trùng roi, vi khuẩn." },
+                { subject: 'KHTN 6', q: "Đẩy hoặc kéo là?", opts: ["Khối lượng", "Lực", "Trọng lượng", "Nhiệt độ"], answer: 1, hint: "Tác dụng vật lý.", explain: "Lực là tác dụng đẩy/kéo." },
+                { subject: 'KHTN 6', q: "Táo rơi do lực gì?", opts: ["Đàn hồi", "Ma sát", "Trọng lực", "Lực từ"], answer: 2, hint: "Trái đất hút.", explain: "Trọng lực (hút của TĐ)." },
+                { subject: 'KHTN 6', q: "Đi trơn ngã do thiếu?", opts: ["Đàn hồi", "Ma sát", "Lực đẩy", "Trọng lực"], answer: 1, hint: "Lực cản trượt.", explain: "Ma sát giúp bám đường." },
+                { subject: 'KHTN 6', q: "Lò xo co lại nhờ lực?", opts: ["Hấp dẫn", "Đàn hồi", "Ma sát", "Lực từ"], answer: 1, hint: "Tính đàn hồi.", explain: "Lực đàn hồi." },
+                { subject: 'KHTN 6', q: "Chất dẫn điện tốt?", opts: ["Gỗ", "Nhựa", "Thủy tinh", "Đồng"], answer: 3, hint: "Kim loại.", explain: "Đồng làm lõi dây điện." },
+                { subject: 'KHTN 6', q: "Năng lượng tái tạo?", opts: ["Than", "Dầu", "Khí", "Mặt trời"], answer: 3, hint: "Không cạn kiệt.", explain: "Năng lượng mặt trời sạch, vô hạn." },
+                { subject: 'KHTN 6', q: "Đơn vị khối lượng chuẩn?", opts: ["Mét", "Kilôgam", "Lít", "Độ C"], answer: 1, hint: "Dùng để cân.", explain: "Kg." },
+                { subject: 'KHTN 6', q: "Điều khiển tế bào?", opts: ["Màng", "Chất", "Nhân tế bào", "Không bào"], answer: 2, hint: "Trung tâm.", explain: "Nhân chứa chất di truyền, điều khiển." },
+                { subject: 'KHTN 6', q: "Khí duy trì cháy/sống?", opts: ["Oxi", "CO2", "Nitơ", "Hydro"], answer: 0, hint: "Khí ta hít vào.", explain: "Oxi." },
+                { subject: 'KHTN 6', q: "Quan sát vi khuẩn dùng?", opts: ["Kính râm", "Kính lúp", "Kính hiển vi", "Kính viễn vọng"], answer: 2, hint: "Phóng to nghìn lần.", explain: "Kính hiển vi." },
+                { subject: 'KHTN 6', q: "Hệ MT có mấy hành tinh?", opts: ["7", "8", "9", "10"], answer: 1, hint: "Bỏ Diêm vương tinh.", explain: "8 hành tinh." },
+                { subject: 'KHTN 6', q: "Chưa có rễ, thân, lá?", opts: ["Tảo", "Rêu", "Dương xỉ", "Hạt kín"], answer: 0, hint: "Sống dưới nước.", explain: "Tảo là thực vật bậc thấp." },
+                { subject: 'KHTN 6', q: "Ngưng tụ là?", opts: ["Lỏng->Rắn", "Khí->Lỏng", "Rắn->Lỏng", "Khí->Rắn"], answer: 1, hint: "Sương sớm.", explain: "Hơi nước (khí) lạnh tạo thành giọt (lỏng)." }
+            ],
+            'sudia': [
+                { subject: 'Lịch sử & Địa lí 6', q: "Người tinh khôn xuất hiện khi nào?", opts: ["4 triệu năm", "15 vạn năm", "1 vạn năm", "4000 năm"], answer: 1, hint: "Sau người tối cổ.", explain: "Khoảng 15 vạn năm trước." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Bản đồ là gì?", opts: ["Ảnh vệ tinh", "Hình vẽ thu nhỏ bề mặt TĐ", "Quả địa cầu", "Sách"], answer: 1, hint: "Trang giấy phẳng.", explain: "Thu nhỏ lên mặt phẳng." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Nhà nước đầu tiên của VN?", opts: ["Âu Lạc", "Vạn Xuân", "Văn Lang", "Đại Việt"], answer: 2, hint: "Vua Hùng.", explain: "Văn Lang." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Kinh tuyến gốc là bao nhiêu độ?", opts: ["0", "90", "180", "360"], answer: 0, hint: "Vạch xuất phát.", explain: "Đi qua Greenwich là 0 độ." },
+                { subject: 'Lịch sử & Địa lí 6', q: "TĐ tự quay quanh trục mất?", opts: ["1 năm", "1 tháng", "24 giờ", "12 giờ"], answer: 2, hint: "1 ngày đêm.", explain: "24 giờ tạo ngày và đêm." },
+                { subject: 'Lịch sử & Địa lí 6', q: "TĐ quay quanh Mặt trời mất?", opts: ["24 giờ", "30 ngày", "365 ngày 6 giờ", "365 ngày"], answer: 2, hint: "Hơn 1 năm một chút.", explain: "Tạo ra năm nhuận sau 4 năm." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Ai lập ra Âu Lạc?", opts: ["Hùng Vương", "An Dương Vương", "Hai Bà Trưng", "Lý Bí"], answer: 1, hint: "Nỏ thần.", explain: "Thục Phán (An Dương Vương)." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Khởi nghĩa Hai Bà Trưng năm?", opts: ["40", "248", "542", "938"], answer: 0, hint: "Đầu công nguyên.", explain: "Năm 40 SCN." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Sông dài nhất thế giới?", opts: ["Mê Kông", "Sông Nin", "Amazon", "Hoàng Hà"], answer: 1, hint: "Ở Châu Phi.", explain: "Sông Nin." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Châu lục lớn nhất?", opts: ["Phi", "Mĩ", "Á", "Âu"], answer: 2, hint: "Nơi ta ở.", explain: "Châu Á lớn và đông dân nhất." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Kim tự tháp ở đâu?", opts: ["Ấn Độ", "Trung Quốc", "Hy Lạp", "Ai Cập"], answer: 3, hint: "Pharaoh.", explain: "Ai Cập cổ đại." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Chữ viết đầu tiên ra đời ở?", opts: ["ĐNÁ", "Phương Đông", "Hy Lạp", "La Mã"], answer: 1, hint: "Ai Cập, Lưỡng Hà.", explain: "Phương Đông (chữ tượng hình)." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Âm lịch tính theo?", opts: ["TĐ quanh MT", "Mặt trăng quanh TĐ", "Vì sao", "MT quanh TĐ"], answer: 1, hint: "Liên quan ngày rằm.", explain: "Chu kỳ Mặt trăng." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Trận Bạch Đằng 938 do ai lãnh đạo?", opts: ["Lê Lợi", "Ngô Quyền", "Trần Hưng Đạo", "Quang Trung"], answer: 1, hint: "Đóng cọc gỗ.", explain: "Ngô Quyền đánh Nam Hán." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Đới khí hậu nóng nhất?", opts: ["Ôn hòa", "Lạnh", "Nhiệt đới", "Cận nhiệt"], answer: 2, hint: "Xích đạo.", explain: "Đới nóng/Nhiệt đới." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Dấu tích người tối cổ ở VN?", opts: ["Hang Thẩm Hai", "Hà Nội", "HCM", "Huế"], answer: 0, hint: "Lạng Sơn.", explain: "Hang Thẩm Hai, Thẩm Khuyên." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Kinh đô Văn Lang ở đâu?", opts: ["Cổ Loa", "Phong Châu", "Hoa Lư", "Huế"], answer: 1, hint: "Phú Thọ.", explain: "Phong Châu." },
+                { subject: 'Lịch sử & Địa lí 6', q: "VN thuộc đới khí hậu?", opts: ["Nhiệt đới", "Ôn đới", "Hàn đới", "Cận cực"], answer: 0, hint: "Nóng ẩm.", explain: "Nhiệt đới gió mùa." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Biển Đông ở phía nào của VN?", opts: ["Bắc", "Tây", "Đông và Nam", "Không tiếp giáp"], answer: 2, hint: "Mặt trời mọc.", explain: "Phía Đông, Nam và Tây Nam." },
+                { subject: 'Lịch sử & Địa lí 6', q: "Phát minh lớn của Người tối cổ?", opts: ["Làm gốm", "Lửa", "Cung tên", "Trồng trọt"], answer: 1, hint: "Nấu chín.", explain: "Tạo ra lửa giúp sưởi và ăn chín." }
+            ],
+            'tin': [
+                { subject: 'Tin học 6', q: "Thiết bị đầu vào?", opts: ["Màn hình", "Máy in", "Bàn phím", "Loa"], answer: 2, hint: "Dùng gõ chữ.", explain: "Bàn phím, chuột để nhập dữ liệu." },
+                { subject: 'Tin học 6', q: "Mạng máy tính là?", opts: ["Kết nối các máy tính", "Siêu máy tính", "Mạng điện thoại", "Internet"], answer: 0, hint: "Nối với nhau.", explain: "Để chia sẻ dữ liệu và tài nguyên." },
+                { subject: 'Tin học 6', q: "WWW là?", opts: ["World Wide Web", "World Word Web", "Wide World Web", "Web World Wide"], answer: 0, hint: "Mạng lưới toàn cầu.", explain: "Không gian thông tin toàn cầu." },
+                { subject: 'Tin học 6', q: "Đơn vị nhỏ nhất?", opts: ["Byte", "KB", "Bit", "MB"], answer: 2, hint: "0 hoặc 1.", explain: "Bit." },
+                { subject: 'Tin học 6', q: "1 Byte = ? Bits", opts: ["2", "4", "8", "10"], answer: 2, hint: "Chẵn, nhỏ hơn 10.", explain: "1 Byte = 8 Bits." },
+                { subject: 'Tin học 6', q: "Hệ điều hành?", opts: ["Word", "Windows 10", "Chrome", "Zalo"], answer: 1, hint: "Phần mềm nền tảng.", explain: "Windows là hệ điều hành." },
+                { subject: 'Tin học 6', q: "Trình duyệt web?", opts: ["Chrome", "Paint", "Excel", "Máy in"], answer: 0, hint: "Dùng lướt web.", explain: "Google Chrome." },
+                { subject: 'Tin học 6', q: "Thiết bị đầu ra?", opts: ["Bàn phím", "Chuột", "Micro", "Màn hình"], answer: 3, hint: "Hiển thị.", explain: "Màn hình hiển thị kết quả." },
+                { subject: 'Tin học 6', q: "CPU giống như gì của con người?", opts: ["Tim", "Não", "Tay", "Mắt"], answer: 1, hint: "Xử lý thông tin.", explain: "CPU là bộ não của máy tính." },
+                { subject: 'Tin học 6', q: "Máy tìm kiếm (Search Engine)?", opts: ["Google.com", "Facebook", "Word", "Windows"], answer: 0, hint: "Tra cứu.", explain: "Google là cỗ máy tìm kiếm." },
+                { subject: 'Tin học 6', q: "Mật khẩu mạnh?", opts: ["123456", "password", "anhyeuem", "K@h0i_2024!"], answer: 3, hint: "Ký tự hỗn hợp.", explain: "Chữ hoa, thường, số, ký tự đặc biệt." },
+                { subject: 'Tin học 6', q: "Thư mục (Folder) để làm gì?", opts: ["Gõ chữ", "Chơi game", "Chứa tệp và thư mục con", "Lướt web"], answer: 2, hint: "Sắp xếp.", explain: "Để tổ chức dữ liệu gọn gàng." },
+                { subject: 'Tin học 6', q: "Internet là?", opts: ["Mạng cục bộ", "Mạng toàn cầu", "Mạng trong nhà", "Không phải mạng"], answer: 1, hint: "Khắp thế giới.", explain: "Mạng diện rộng toàn cầu." },
+                { subject: 'Tin học 6', q: "An toàn trên mạng?", opts: ["Share pass", "Click link lạ", "Đăng xuất máy công cộng", "Post CCCD"], answer: 2, hint: "Bảo vệ tài khoản.", explain: "Luôn đăng xuất khi dùng máy lạ." },
+                { subject: 'Tin học 6', q: "Thông tin là?", opts: ["Con số", "Mang lại hiểu biết", "Máy tính", "Sách vở"], answer: 1, hint: "Sự nhận thức.", explain: "Mang lại hiểu biết cho con người." },
+                { subject: 'Tin học 6', q: "Thiết bị lưu trữ?", opts: ["Chuột", "Bàn phím", "USB", "Màn hình"], answer: 2, hint: "Chứa dữ liệu.", explain: "USB, ổ cứng." },
+                { subject: 'Tin học 6', q: "Copy văn bản phím tắt?", opts: ["Ctrl C", "Ctrl V", "Ctrl P", "Ctrl S"], answer: 0, hint: "C = Copy.", explain: "Ctrl + C." },
+                { subject: 'Tin học 6', q: "Lưu văn bản?", opts: ["Ctrl C", "Ctrl V", "Ctrl S", "Ctrl X"], answer: 2, hint: "S = Save.", explain: "Ctrl + S." },
+                { subject: 'Tin học 6', q: "Virus máy tính là?", opts: ["Vi khuẩn", "Chương trình phá hoại", "Lỗi tự nhiên", "Phần mềm diệt virus"], answer: 1, hint: "Do con người viết.", explain: "Phần mềm độc hại." },
+                { subject: 'Tin học 6', q: "Mạng LAN là?", opts: ["Diện rộng", "Cục bộ", "Toàn cầu", "Viễn thông"], answer: 1, hint: "Phạm vi hẹp.", explain: "Local Area Network = Cục bộ." }
+            ],
+            'congnghe': [
+                { subject: 'Công nghệ 6', q: "Vai trò nhà ở?", opts: ["Chỉ ngủ", "Sinh hoạt, bảo vệ", "Làm việc", "Để xe"], answer: 1, hint: "Nơi tổ ấm.", explain: "Bảo vệ con người và là nơi sinh hoạt." },
+                { subject: 'Công nghệ 6', q: "Chất đạm (protein) nhiều trong?", opts: ["Rau cải", "Thịt bò", "Cơm", "Mỡ"], answer: 1, hint: "Thịt cá.", explain: "Thịt bò giàu đạm." },
+                { subject: 'Công nghệ 6', q: "Bột đường nhiều trong?", opts: ["Thịt lợn", "Cá", "Gạo (Cơm)", "Rau muống"], answer: 2, hint: "Lương thực.", explain: "Gạo, ngô, khoai." },
+                { subject: 'Công nghệ 6', q: "Vitamin & khoáng chất nhiều trong?", opts: ["Thịt", "Gạo", "Mỡ", "Rau xanh, trái cây"], answer: 3, hint: "Tốt cho da.", explain: "Rau xanh và hoa quả." },
+                { subject: 'Công nghệ 6', q: "Nhà thông minh (Smart home)?", opts: ["Bằng gỗ", "Tự động hóa", "Không cửa sổ", "Nhà cây"], answer: 1, hint: "Công nghệ.", explain: "Điều khiển tự động các thiết bị." },
+                { subject: 'Công nghệ 6', q: "Vật liệu xây tường?", opts: ["Gạch, xi măng", "Vải", "Nhựa", "Thủy tinh"], answer: 0, hint: "Chắc chắn.", explain: "Gạch, cát, xi măng." },
+                { subject: 'Công nghệ 6', q: "Vải mặc mát, thấm mồ hôi?", opts: ["Ni lông", "Vải bông (Cotton)", "Dạ", "Nilon"], answer: 1, hint: "Sợi tự nhiên.", explain: "Cotton thấm mồ hôi tốt." },
+                { subject: 'Công nghệ 6', q: "Làm chín thực phẩm trong nước?", opts: ["Nướng", "Rán", "Luộc", "Hấp"], answer: 2, hint: "Ngập nước.", explain: "Luộc." },
+                { subject: 'Công nghệ 6', q: "Bảo quản tủ lạnh là phương pháp?", opts: ["Làm khô", "Muối chua", "Ướp lạnh", "Đóng hộp"], answer: 2, hint: "Nhiệt độ thấp.", explain: "Ướp lạnh/Đông lạnh." },
+                { subject: 'Công nghệ 6', q: "Nồi cơm điện chuyển điện thành?", opts: ["Quang năng", "Nhiệt năng", "Cơ năng", "Hóa năng"], answer: 1, hint: "Nóng lên.", explain: "Điện -> Nhiệt." },
+                { subject: 'Công nghệ 6', q: "Đèn LED so với sợi đốt?", opts: ["Tốn điện", "Nóng", "Tiết kiệm, bền", "Mau hỏng"], answer: 2, hint: "Bóng hiện đại.", explain: "LED sáng, bền, tiết kiệm điện." },
+                { subject: 'Công nghệ 6', q: "Tiết kiệm điện?", opts: ["Mở tủ lạnh lâu", "Bật điều hòa 16 độ", "Tắt đèn khi ra ngoài", "Bật TV không xem"], answer: 2, hint: "Không dùng thì tắt.", explain: "Tắt thiết bị khi không dùng." },
+                { subject: 'Công nghệ 6', q: "Nhà sàn phổ biến ở?", opts: ["Đồng bằng", "Thành phố", "Miền núi", "Ven biển"], answer: 2, hint: "Tránh thú dữ.", explain: "Vùng núi." },
+                { subject: 'Công nghệ 6', q: "Quạt điện chuyển điện thành?", opts: ["Nhiệt năng", "Quang năng", "Cơ năng", "Âm năng"], answer: 2, hint: "Quay cánh quạt.", explain: "Điện -> Cơ (Chuyển động)." },
+                { subject: 'Công nghệ 6', q: "Trang phục tối, sọc dọc tạo cảm giác:", opts: ["Gầy đi, cao lên", "Béo ra", "Không đổi", "Sáng sủa"], answer: 0, hint: "Đánh lừa thị giác.", explain: "Tạo cảm giác thon gọn." },
+                { subject: 'Công nghệ 6', q: "Bữa ăn hợp lí?", opts: ["Chỉ thịt", "Đủ 4 nhóm chất", "Nhiều đồ ngọt", "Chỉ rau"], answer: 1, hint: "Cân bằng.", explain: "Đủ chất và tỷ lệ hợp lí." },
+                { subject: 'Công nghệ 6', q: "Thiết bị dùng năng lượng mặt trời?", opts: ["Bếp gas", "Bếp củi", "Bình thái dương năng", "Quạt cơ"], answer: 2, hint: "Đặt trên mái.", explain: "Bình làm nóng nước bằng MT." },
+                { subject: 'Công nghệ 6', q: "Chất béo nhiều trong?", opts: ["Gạo", "Rau", "Dầu ăn, mỡ", "Trái cây"], answer: 2, hint: "Chiên rán.", explain: "Dầu mỡ giàu chất béo." },
+                { subject: 'Công nghệ 6', q: "Vệ sinh an toàn thực phẩm?", opts: ["Sạch, không nhiễm độc", "Đắt tiền", "Mua siêu thị", "Chín kĩ"], answer: 0, hint: "An toàn.", explain: "Không gây hại cho người ăn." },
+                { subject: 'Công nghệ 6', q: "Vải sợi tổng hợp (Nilon) nhược điểm?", opts: ["Rách", "Bí, ít thấm mồ hôi", "Đắt", "Nhăn"], answer: 1, hint: "Không nên mặc mùa hè.", explain: "Rất bí và nóng." }
+            ],
+            'gdcd': [
+                { subject: 'GDCD 6', q: "Tự lập là?", opts: ["Dựa dẫm", "Tự làm lấy việc của mình", "Nhờ bạn", "Trốn tránh"], answer: 1, hint: "Không ỷ lại.", explain: "Tự giải quyết công việc cá nhân." },
+                { subject: 'GDCD 6', q: "Yêu thương con người giúp?", opts: ["Xa lánh", "Gắn kết xã hội", "Chỉ lợi cá nhân", "Phức tạp"], answer: 1, hint: "Tình thương.", explain: "Tạo sức mạnh gắn kết." },
+                { subject: 'GDCD 6', q: "Siêng năng, kiên trì là:", opts: ["Tùy hứng", "Bỏ cuộc", "Làm việc miệt mài không bỏ cuộc", "Chỉ làm dễ"], answer: 2, hint: "Quyết tâm.", explain: "Chăm chỉ đến cùng." },
+                { subject: 'GDCD 6', q: "Tôn trọng sự thật là:", opts: ["Nói dối", "Dũng cảm nhận lỗi", "Bao che", "Vu oan"], answer: 1, hint: "Không gian dối.", explain: "Dám nhận lỗi khi sai." },
+                { subject: 'GDCD 6', q: "Tự nhận thức bản thân giúp:", opts: ["Tự ti", "Ảo tưởng", "Phát huy điểm mạnh, sửa điểm yếu", "Coi thường"], answer: 2, hint: "Biết mình là ai.", explain: "Hoàn thiện bản thân." },
+                { subject: 'GDCD 6', q: "Người sống tiết kiệm?", opts: ["Bật điện suốt", "Giữ gìn sách vở cẩn thận", "Đòi mua đồ liên tục", "Xả rác"], answer: 1, hint: "Bảo vệ đồ vật.", explain: "Tiết kiệm của cải vật chất." },
+                { subject: 'GDCD 6', q: "Công ước quyền trẻ em có mấy nhóm?", opts: ["2", "3", "4", "5"], answer: 2, hint: "Sống còn, Bảo vệ, Phát triển, Tham gia.", explain: "4 nhóm quyền." },
+                { subject: 'GDCD 6', q: "Được đi học là quyền?", opts: ["Sống còn", "Phát triển", "Bảo vệ", "Tham gia"], answer: 1, hint: "Học tập để tiến bộ.", explain: "Giáo dục thuộc quyền phát triển." },
+                { subject: 'GDCD 6', q: "Khi có cháy ở trường, nên:", opts: ["Trốn vào tủ", "La hét", "Dùng khăn ướt bịt mũi, cúi thấp", "Livestream"], answer: 2, hint: "Tránh khói.", explain: "Khói nhẹ bay lên, khăn ướt lọc độc." },
+                { subject: 'GDCD 6', q: "Bổn phận trẻ em với gia đình?", opts: ["Đòi hỏi", "Lễ phép, hiếu thảo, giúp việc nhà", "Chơi game", "Không nghe lời"], answer: 1, hint: "Làm con có hiếu.", explain: "Yêu thương, phụ giúp cha mẹ." },
+                { subject: 'GDCD 6', q: "Công dân VN là:", opts: ["Có quốc tịch VN", "Sống ở VN", "Trên 18 tuổi", "Người nước ngoài"], answer: 0, hint: "Căn cứ pháp lý.", explain: "Quốc tịch xác định công dân." },
+                { subject: 'GDCD 6', q: "Lòng biết ơn:", opts: ["Vô lễ", "Chăm sóc ông bà lúc ốm", "Quên công lao", "Phá hoại"], answer: 1, hint: "Uống nước nhớ nguồn.", explain: "Trân trọng người có công." },
+                { subject: 'GDCD 6', q: "Đi xe đạp điện có cần đội mũ BH?", opts: ["Không", "Tùy lúc", "Bắt buộc đội đúng quy cách", "Đội mũ vải"], answer: 2, hint: "Luật giao thông.", explain: "Bắt buộc đội và cài quai." },
+                { subject: 'GDCD 6', q: "Miền Trung hay gặp thiên tai gì?", opts: ["Sóng thần", "Bão, lũ lụt", "Động đất", "Tuyết"], answer: 1, hint: "Ngập nước.", explain: "Bão lụt hàng năm." },
+                { subject: 'GDCD 6', q: "Bảo vệ môi trường là trách nhiệm:", opts: ["Người lớn", "Nhà nước", "Công nhân", "Toàn xã hội"], answer: 3, hint: "Tất cả.", explain: "Mọi công dân đều phải bảo vệ." },
+                { subject: 'GDCD 6', q: "Bất khả xâm phạm thân thể:", opts: ["Không bị bắt trái phép", "Được đánh người", "Đi du lịch", "Làm mọi việc"], answer: 0, hint: "Luật pháp bảo vệ.", explain: "Không ai bị bắt nếu không có lệnh." },
+                { subject: 'GDCD 6', q: "Vi phạm quyền trẻ em?", opts: ["Ép làm việc nặng", "Đi học", "Tiêm chủng", "Tổ chức trung thu"], answer: 0, hint: "Bóc lột.", explain: "Bóc lột sức lao động." },
+                { subject: 'GDCD 6', q: "Phòng đuối nước KHÔNG nên?", opts: ["Học bơi", "Tắm sông khi không có người lớn", "Mặc áo phao", "Chơi xa bờ"], answer: 1, hint: "Nguy hiểm.", explain: "Tuyệt đối không tự ý tắm sông hồ." },
+                { subject: 'GDCD 6', q: "Sống chan hòa giúp:", opts: ["Bị cô lập", "Thiệt thòi", "Được mọi người yêu quý", "Ích kỷ"], answer: 2, hint: "Gắn kết.", explain: "Mang lại quan hệ tốt." },
+                { subject: 'GDCD 6', q: "Thấy bạn quay cóp nên:", opts: ["Chép cùng", "Kệ", "Nhắc nhở, báo giáo viên", "Che cho bạn"], answer: 2, hint: "Tôn trọng sự thật.", explain: "Bảo vệ sự công bằng." }
+            ]
+        };
+
+        const KNOWLEDGE_PAIRS = [
+            { term: "Tin: Thông tin", def: "Những gì đem lại hiểu biết cho con người" },
+            { term: "Tin: Internet", def: "Mạng máy tính toàn cầu lớn nhất" },
+            { term: "Tin: CPU", def: "Bộ não xử lý của máy tính" },
+            { term: "Tin: Bàn phím", def: "Thiết bị dùng để nhập dữ liệu chữ, số" },
+            { term: "Toán: Phân số", def: "Số có dạng a/b (b khác 0)" },
+            { term: "Toán: Số nguyên tố", def: "Chỉ chia hết cho 1 và chính nó" },
+            { term: "Toán: Số âm", def: "Số nhỏ hơn 0, có dấu trừ phía trước" },
+            { term: "Toán: Chu vi HCN", def: "Bằng (Chiều dài + Chiều rộng) nhân 2" },
+            { term: "Văn: Nhân hóa", def: "Gán hoạt động, tính cách của người cho vật" },
+            { term: "Văn: Truyền thuyết", def: "Truyện kể dân gian về nhân vật lịch sử có yếu tố kì ảo" },
+            { term: "Văn: Từ đồng nghĩa", def: "Những từ có nghĩa giống hoặc gần giống nhau" },
+            { term: "Văn: Động từ", def: "Từ chỉ hoạt động, trạng thái" },
+            { term: "Anh: Children", def: "Số nhiều của từ Child (đứa trẻ)" },
+            { term: "Anh: Hospital", def: "Nơi làm việc của bác sĩ (Doctor)" },
+            { term: "Anh: Biggest", def: "Dạng so sánh nhất của tính từ Big" },
+            { term: "Anh: Mustn't", def: "Từ diễn tả sự cấm đoán không được làm" },
+            { term: "KHTN: Quang hợp", def: "Quá trình thực vật tạo chất hữu cơ nhờ ánh sáng" },
+            { term: "KHTN: Nhiệt kế", def: "Dụng cụ dùng để đo nhiệt độ" },
+            { term: "KHTN: Trọng lực", def: "Lực hút của Trái Đất tác dụng lên vật" },
+            { term: "KHTN: Đơn bào", def: "Cơ thể sinh vật chỉ cấu tạo từ 1 tế bào" },
+            { term: "Sử Địa: Bản đồ", def: "Hình vẽ thu nhỏ bề mặt Trái Đất lên mặt phẳng" },
+            { term: "Sử Địa: Văn Lang", def: "Nhà nước đầu tiên của nước ta" },
+            { term: "Sử Địa: Kinh tuyến gốc", def: "Đường kinh tuyến đi qua đài thiên văn Greenwich (0 độ)" },
+            { term: "Sử Địa: Châu Á", def: "Châu lục có diện tích lớn nhất thế giới" },
+            { term: "Công nghệ: Smart home", def: "Ngôi nhà thông minh, tự động hóa thiết bị" },
+            { term: "Công nghệ: Cotton", def: "Loại vải sợi tự nhiên thấm mồ hôi rất tốt" },
+            { term: "Công nghệ: Luộc", def: "Phương pháp làm chín thực phẩm trong nhiều nước" },
+            { term: "GDCD: Tự lập", def: "Tự làm lấy công việc của mình, không ỷ lại" },
+            { term: "GDCD: Tiết kiệm", def: "Sử dụng hợp lý, đúng mức của cải vật chất" },
+            { term: "GDCD: Lòng biết ơn", def: "Trân trọng công lao của người đã giúp đỡ mình" }
+        ];
+
+        let currentScore = parseInt(localStorage.getItem('hv6_score')) || 0;
+        let dailyScore = parseInt(localStorage.getItem('hv6_daily_score_' + new Date().toDateString())) || 0;
+        let completedTasks = JSON.parse(localStorage.getItem('hv6_tasks_' + new Date().toDateString())) || [];
+        let currentScreen = 'home';
+        let currentQuiz = [];
+        let currentQIndex = 0;
+        let scoreThisQuiz = 0;
+        let selectedSubjectId = '';
+
+        const TASKS_DEF = [
+            { id: 't_quiz', title: 'Hoàn thành 1 bài trắc nghiệm' },
+            { id: 't_quiz_8', title: 'Đạt từ 8 điểm trắc nghiệm trở lên' },
+            { id: 't_game_quick', title: 'Chơi trò "Đáp án nhanh"' },
+            { id: 't_game_doors', title: 'Khám phá "Ô cửa bí mật"' },
+            { id: 't_game_match', title: 'Chơi trò "Ghép kiến thức"' },
+            { id: 't_learn', title: 'Đọc ôn tập 1 kiến thức (khi làm sai)' },
+            { id: 't_50pts', title: 'Tích lũy đủ 50 điểm trong hôm nay' }
+        ];
+
+        const subjectNames = {
+            'toan': 'Toán', 'van': 'Ngữ văn', 'anh': 'Tiếng Anh', 
+            'khtn': 'KHTN', 'sudia': 'Lịch sử & Địa lí', 
+            'tin': 'Tin học', 'congnghe': 'Công nghệ', 'gdcd': 'GDCD'
+        };
+        const subjectColors = {
+            'toan': 'blue', 'van': 'pink', 'anh': 'red', 
+            'khtn': 'green', 'sudia': 'yellow', 
+            'tin': 'cyan', 'congnghe': 'orange', 'gdcd': 'purple'
+        };
+
+        window.onload = function() {
+            updateGlobalScoreUI();
+            renderSubjectSelect();
+        };
+
+        function saveData() {
+            localStorage.setItem('hv6_score', currentScore);
+            localStorage.setItem('hv6_daily_score_' + new Date().toDateString(), dailyScore);
+            localStorage.setItem('hv6_tasks_' + new Date().toDateString(), JSON.stringify(completedTasks));
+            updateGlobalScoreUI();
+        }
+
+        function addScore(points) {
+            currentScore += points;
+            dailyScore += points;
+            saveData();
+            checkDailyPointTask();
+        }
+
+        function updateGlobalScoreUI() {
+            document.getElementById('displayScore').innerText = currentScore;
+            document.getElementById('displayDailyScore').innerText = dailyScore;
+        }
+
+        function navigate(screenId, params = null) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+            currentScreen = screenId;
+            
+            // Ẩn Header điểm số khi đang trong Quiz hoặc Game đếm ngược
+            const header = document.getElementById('globalHeader');
+            if (screenId === 'quiz' || screenId === 'quick-answer') {
+                header.style.display = 'none';
+            } else {
+                header.style.display = 'flex';
+            }
+
+            if (screenId === 'subject-select') {
+                window.currentAction = params?.action || window.currentAction;
+                document.getElementById('subjectSelectTitle').innerText = window.currentAction === 'quiz' ? "Chọn Môn Thi" : "Chọn Môn Chơi";
+            } else if (screenId === 'daily-tasks') {
+                renderTasks();
+            } else if (screenId === 'profile') {
+                renderProfile();
+            } else if (screenId === 'game-doors') {
+                initDoorsGame();
+                markTaskDone('t_game_doors');
+            } else if (screenId === 'game-match') {
+                initMatchGame();
+                markTaskDone('t_game_match');
+            }
+        }
+
+        function goBack() {
+            if (currentScreen === 'subject-select') navigate('home');
+            else if (currentScreen === 'quiz') {
+                if(confirm('Bạn có chắc muốn thoát bài đang làm?')) navigate('subject-select', {action: window.currentAction});
+            }
+            else navigate('home');
+        }
+
+        function markTaskDone(taskId) {
+            if (!completedTasks.includes(taskId)) {
+                completedTasks.push(taskId);
+                addScore(20);
+                alert(`Chúc mừng! Bạn đã hoàn thành nhiệm vụ và nhận 20 điểm thưởng!`);
+            }
+        }
+
+        function checkDailyPointTask() {
+            if (dailyScore >= 50 && !completedTasks.includes('t_50pts')) {
+                markTaskDone('t_50pts');
+            }
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            TASKS_DEF.forEach(t => {
+                const isDone = completedTasks.includes(t.id);
+                list.innerHTML += `
+                    <div class="flex items-center justify-between p-4 rounded-xl ${isDone ? 'bg-green-50 border-2 border-green-200' : 'bg-white border border-gray-200'} shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="${isDone ? 'text-green-500' : 'text-gray-300'} text-2xl"><i class="fa-solid fa-circle-check"></i></div>
+                            <span class="${isDone ? 'text-green-700 font-bold line-through' : 'text-gray-700 font-semibold'}">${t.title}</span>
+                        </div>
+                        <span class="text-orange-500 font-bold text-sm bg-orange-100 px-2 py-1 rounded-lg">+20<i class="fa-solid fa-star ml-1 text-xs"></i></span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderProfile() {
+            document.getElementById('profileScore').innerText = currentScore;
+            let title = "Người mới bắt đầu";
+            let bHtml = `<div class="p-3 bg-gray-100 rounded-xl text-gray-500"><i class="fa-solid fa-seedling text-2xl mb-1"></i><br><span class="text-xs font-bold">Mầm Non</span></div>`;
+            
+            if (currentScore >= 100) {
+                title = "Học sinh chăm chỉ";
+                bHtml += `<div class="p-3 bg-blue-100 rounded-xl text-blue-500"><i class="fa-solid fa-book-open text-2xl mb-1"></i><br><span class="text-xs font-bold">Chăm Học</span></div>`;
+            }
+            if (currentScore >= 300) {
+                title = "Nhà thông thái lớp 6";
+                bHtml += `<div class="p-3 bg-purple-100 rounded-xl text-purple-500"><i class="fa-solid fa-brain text-2xl mb-1"></i><br><span class="text-xs font-bold">Thông Thái</span></div>`;
+            }
+            if (currentScore >= 600) {
+                title = "Siêu sao học tập";
+                bHtml += `<div class="p-3 bg-yellow-100 rounded-xl text-yellow-500"><i class="fa-solid fa-crown text-2xl mb-1"></i><br><span class="text-xs font-bold">Siêu Sao</span></div>`;
+            }
+            
+            document.getElementById('profileTitle').innerText = title;
+            document.getElementById('badgesContainer').innerHTML = bHtml;
+        }
+
+        function renderSubjectSelect() {
+            const grid = document.getElementById('subjectGrid');
+            grid.innerHTML = '';
+            for (let key in subjectsData) {
+                const color = subjectColors[key];
+                grid.innerHTML += `
+                    <button onclick="selectSubject('${key}')" class="btn-3d flex flex-col items-center justify-center p-4 rounded-2xl shadow-[0_5px_0_0_#d1d5db] bg-white border-2 border-gray-100">
+                        <img src="https://placehold.co/60x60/${color === 'blue' ? '3b82f6' : color==='pink'?'ec4899':color==='red'?'ef4444':color==='green'?'22c55e':color==='yellow'?'eab308':color==='cyan'?'06b6d4':color==='orange'?'f97316':'a855f7'}/ffffff?text=${subjectNames[key][0]}&font=Montserrat" class="rounded-full mb-2">
+                        <span class="font-bold text-gray-700 text-sm">${subjectNames[key]}</span>
+                    </button>
+                `;
+            }
+        }
+
+        function selectSubject(key) {
+            selectedSubjectId = key;
+            if (window.currentAction === 'quiz') startQuiz();
+            else if (window.currentAction === 'quick-answer') startQuickAnswer();
+        }
+
+        function createExcitement(btn) {
+            const emojis = ['🎉', '🤩', '🚀', '⭐', '🏆'];
+            const rect = btn.getBoundingClientRect();
+            for(let i=0; i<8; i++){
+                let el = document.createElement('div');
+                el.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+                el.className = 'emoji-fly';
+                el.style.left = (rect.left + rect.width/2 + (Math.random()*40-20)) + 'px';
+                el.style.top = (rect.top + (Math.random()*20-10)) + 'px';
+                
+                // Random vector fly direction
+                const tx = (Math.random() * 100 - 50) + 'px';
+                const ty = -(Math.random() * 100 + 50) + 'px';
+                el.style.setProperty('--tw-translate-x', tx);
+                el.style.setProperty('--tw-translate-y', ty);
+                el.style.transform = `translate(var(--tw-translate-x), var(--tw-translate-y))`;
+                
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            }
+        }
+
+        function startQuiz() {
+            // 1. Lấy danh sách các câu hỏi ĐÃ LÀM của môn này từ localStorage
+            let usedIds = JSON.parse(localStorage.getItem('hv6_used_q_' + selectedSubjectId)) || [];
+            let allQ = subjectsData[selectedSubjectId];
+
+            // 2. Gắn index gốc vào mỗi câu và lọc ra những câu CHƯA LÀM
+            let availableQ = allQ.map((q, index) => ({...q, originalIndex: index}))
+                                 .filter(q => !usedIds.includes(q.originalIndex));
+
+            // 3. Nếu số câu chưa làm ít hơn 10 (không đủ tạo 1 đề), báo hoàn thành và reset lại
+            if (availableQ.length < 10) {
+                alert("Hoan hô! Bạn đã xuất sắc làm hết toàn bộ ngân hàng câu hỏi môn này! Hệ thống sẽ trộn lại từ đầu để ôn tập nhé.");
+                usedIds = []; // Xóa lịch sử câu đã làm
+                availableQ = allQ.map((q, index) => ({...q, originalIndex: index})); // Lấy lại toàn bộ câu hỏi
+            }
+
+            // 4. Xáo trộn ngẫu nhiên các câu CÒN LẠI và bốc đúng 10 câu
+            availableQ.sort(() => 0.5 - Math.random());
+            currentQuiz = availableQ.slice(0, 10);
+
+            // 5. Lưu lại danh sách 10 câu vừa bốc vào lịch sử ĐÃ LÀM
+            let chosenIndices = currentQuiz.map(q => q.originalIndex);
+            usedIds = usedIds.concat(chosenIndices);
+            localStorage.setItem('hv6_used_q_' + selectedSubjectId, JSON.stringify(usedIds));
+
+            // 6. Khởi tạo UI
+            currentQIndex = 0;
+            scoreThisQuiz = 0;
+            document.getElementById('quizSubjectBadge').innerText = subjectNames[selectedSubjectId];
+            navigate('quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            document.getElementById('feedbackBox').classList.add('hidden');
+            const q = currentQuiz[currentQIndex];
+            document.getElementById('currentQNum').innerText = currentQIndex + 1;
+            document.getElementById('quizProgress').style.width = `${((currentQIndex) / 10) * 100}%`;
+            document.getElementById('questionText').innerText = q.q;
+            
+            const optsContainer = document.getElementById('optionsContainer');
+            optsContainer.innerHTML = '';
+            
+            q.opts.forEach((opt, idx) => {
+                optsContainer.innerHTML += `
+                    <button onclick="checkAnswer(${idx}, this)" class="btn-3d w-full text-left p-4 rounded-xl border-2 border-indigo-100 bg-white font-semibold text-gray-700 shadow-[0_4px_0_0_#e0e7ff] hover:bg-indigo-50">
+                        <span class="inline-block w-8 h-8 bg-indigo-100 text-indigo-700 rounded-full text-center leading-8 mr-3 font-bold">${['A', 'B', 'C', 'D'][idx]}</span>
+                        ${opt}
+                    </button>
+                `;
+            });
+        }
+
+        function checkAnswer(selectedIdx, btnElement) {
+            const q = currentQuiz[currentQIndex];
+            const isCorrect = (selectedIdx === q.answer);
+            
+            const btns = document.getElementById('optionsContainer').querySelectorAll('button');
+            btns.forEach(b => { b.disabled = true; b.classList.add('opacity-70'); });
+            
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.classList.remove('hidden');
+            document.getElementById('btnLearnMore').classList.add('hidden');
+
+            if (isCorrect) {
+                btnElement.classList.replace('bg-white', 'bg-green-100');
+                btnElement.classList.replace('border-indigo-100', 'border-green-400');
+                feedbackBox.className = 'mt-6 p-4 rounded-xl border-2 bg-green-50 border-green-200 popIn';
+                document.getElementById('feedbackIcon').innerHTML = '🎉';
+                document.getElementById('feedbackTitle').innerText = 'Chính xác! Em làm rất tốt!';
+                document.getElementById('feedbackTitle').className = 'font-bold text-lg mb-1 text-green-700';
+                document.getElementById('feedbackText').innerText = '+10 điểm thưởng';
+                scoreThisQuiz++;
+                addScore(10);
+                createExcitement(btnElement);
+            } else {
+                btnElement.classList.replace('bg-white', 'bg-red-100');
+                btnElement.classList.replace('border-indigo-100', 'border-red-400');
+                btns[q.answer].classList.replace('bg-white', 'bg-green-100'); // Show correct
+                btnElement.classList.add('shake');
+                
+                feedbackBox.className = 'mt-6 p-4 rounded-xl border-2 bg-red-50 border-red-200 popIn';
+                document.getElementById('feedbackIcon').innerHTML = '💡';
+                document.getElementById('feedbackTitle').innerText = 'Chưa đúng rồi!';
+                document.getElementById('feedbackTitle').className = 'font-bold text-lg mb-1 text-red-700';
+                document.getElementById('feedbackText').innerText = "Gợi ý: " + q.hint;
+                document.getElementById('btnLearnMore').classList.remove('hidden');
+            }
+        }
+
+        function showExplanation() {
+            const q = currentQuiz[currentQIndex];
+            document.getElementById('explainContent').innerText = q.explain;
+            document.getElementById('modalExplanation').classList.remove('hidden');
+            markTaskDone('t_learn');
+        }
+        function closeExplanation() {
+            document.getElementById('modalExplanation').classList.add('hidden');
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < 10) {
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            navigate('quiz-result');
+            markTaskDone('t_quiz');
+            if(scoreThisQuiz >= 8) markTaskDone('t_quiz_8');
+
+            document.getElementById('resultSubject').innerText = subjectNames[selectedSubjectId];
+            document.getElementById('resultScore').innerText = `${scoreThisQuiz}/10`;
+            
+            let cmt = "", pts = 0;
+            if(scoreThisQuiz >= 8) { cmt = "Xuất sắc! Bạn là ngôi sao!"; pts = 30; }
+            else if(scoreThisQuiz >= 6) { cmt = "Khá tốt! Cố lên chút nữa nhé!"; pts = 20; }
+            else if(scoreThisQuiz >= 4) { cmt = "Cần cố gắng thêm nha!"; pts = 10; }
+            else { cmt = "Bạn nên ôn tập lại kiến thức cơ bản nhé!"; pts = 5; }
+
+            document.getElementById('resultComment').innerText = cmt;
+            document.getElementById('resultPointsEarned').innerText = pts;
+            addScore(pts);
+        }
+
+        // GAME 1: ĐÁP ÁN NHANH
+        let quickTimerInterval;
+        let quickTimeLeft = 20;
+        
+        function startQuickAnswer() {
+            navigate('quick-answer');
+            markTaskDone('t_game_quick');
+            currentQuiz = [...subjectsData[selectedSubjectId]].sort(() => 0.5 - Math.random());
+            currentQIndex = 0;
+            nextQuickQ();
+        }
+
+        function nextQuickQ() {
+            if(currentQIndex >= currentQuiz.length) { endQuickAnswer(); return; }
+            
+            const q = currentQuiz[currentQIndex];
+            document.getElementById('quickQText').innerText = q.q;
+            const container = document.getElementById('quickOptions');
+            container.innerHTML = '';
+            
+            q.opts.forEach((opt, idx) => {
+                container.innerHTML += `
+                    <button onclick="checkQuick(${idx}, this)" class="btn-3d bg-white border-2 border-pink-200 p-3 rounded-xl font-bold text-gray-700 shadow-[0_4px_0_0_#fbcfe8] hover:bg-pink-50">
+                        ${opt}
+                    </button>
+                `;
+            });
+
+            quickTimeLeft = 20;
+            updateQuickTimerUI();
+            clearInterval(quickTimerInterval);
+            quickTimerInterval = setInterval(() => {
+                quickTimeLeft--;
+                updateQuickTimerUI();
+                if(quickTimeLeft <= 0) {
+                    clearInterval(quickTimerInterval);
+                    alert("Hết giờ!");
+                    currentQIndex++;
+                    nextQuickQ();
+                }
+            }, 1000);
+        }
+
+        function updateQuickTimerUI() {
+            document.getElementById('quickTimer').innerText = quickTimeLeft;
+            const bar = document.getElementById('quickTimeBar');
+            bar.style.width = (quickTimeLeft / 20 * 100) + '%';
+            if(quickTimeLeft <= 5) bar.classList.replace('bg-green-500', 'bg-red-500') || bar.classList.add('bg-red-500');
+            else bar.classList.replace('bg-red-500', 'bg-green-500') || bar.classList.add('bg-green-500');
+        }
+
+        function checkQuick(idx, btn) {
+            clearInterval(quickTimerInterval);
+            const q = currentQuiz[currentQIndex];
+            if(idx === q.answer) {
+                btn.classList.replace('bg-white', 'bg-green-300');
+                addScore(5);
+                createExcitement(btn);
+                setTimeout(() => { currentQIndex++; nextQuickQ(); }, 600);
+            } else {
+                btn.classList.replace('bg-white', 'bg-red-300');
+                btn.classList.add('shake');
+                setTimeout(() => { alert("Gợi ý: " + q.hint); currentQIndex++; nextQuickQ(); }, 500);
+            }
+        }
+        function endQuickAnswer() {
+            clearInterval(quickTimerInterval);
+            alert("Đã kết thúc trò chơi!");
+            navigate('games-menu');
+        }
+
+        // GAME 2: Ô CỬA BÍ MẬT
+        let doorsGameData = [];
+        let doorsScoreGame = 0;
+        let currentDoorOpened = null;
+
+        function initDoorsGame() {
+            doorsScoreGame = 0;
+            document.getElementById('doorsScore').innerText = doorsScoreGame;
+            
+            // Lấy 6 câu ngẫu nhiên từ bất kỳ môn nào
+            let allQ = [];
+            for(let k in subjectsData) allQ = allQ.concat(subjectsData[k]);
+            doorsGameData = allQ.sort(() => 0.5 - Math.random()).slice(0, 6);
+
+            const grid = document.getElementById('doorsGrid');
+            grid.innerHTML = '';
+            for(let i=0; i<6; i++) {
+                grid.innerHTML += `
+                    <button id="doorBtn_${i}" onclick="openDoor(${i})" class="btn-3d h-24 bg-gradient-to-br from-purple-500 to-indigo-600 text-white rounded-xl shadow-[0_6px_0_0_#312e81] font-bold text-4xl flex items-center justify-center relative overflow-hidden group">
+                        <span class="z-10">${i+1}</span>
+                        <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+                    </button>
+                `;
+            }
+        }
+
+        function openDoor(idx) {
+            const btn = document.getElementById(`doorBtn_${idx}`);
+            if(btn.disabled) return;
+            currentDoorOpened = idx;
+            const q = doorsGameData[idx];
+            document.getElementById('doorQText').innerText = q.q;
+            const opts = document.getElementById('doorOptions');
+            opts.innerHTML = '';
+            q.opts.forEach((opt, oIdx) => {
+                opts.innerHTML += `<button onclick="checkDoorAns(${oIdx})" class="p-3 bg-gray-100 rounded-lg text-left font-semibold hover:bg-purple-100">${opt}</button>`;
+            });
+            document.getElementById('modalDoorQuestion').classList.remove('hidden');
+        }
+
+        function checkDoorAns(idx) {
+            const q = doorsGameData[currentDoorOpened];
+            const btn = document.getElementById(`doorBtn_${currentDoorOpened}`);
+            btn.disabled = true;
+            if(idx === q.answer) {
+                doorsScoreGame += 15;
+                addScore(15);
+                document.getElementById('doorsScore').innerText = doorsScoreGame;
+                btn.className = "h-24 bg-green-500 text-white rounded-xl shadow-[0_4px_0_0_#166534] font-bold text-4xl flex items-center justify-center opacity-70";
+                btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                createExcitement(btn);
+            } else {
+                btn.className = "h-24 bg-red-400 text-white rounded-xl shadow-[0_4px_0_0_#991b1b] font-bold text-4xl flex items-center justify-center opacity-70";
+                btn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                alert("Tiếc quá! Gợi ý: " + q.hint);
+            }
+            closeDoorModal();
+        }
+        function closeDoorModal() { document.getElementById('modalDoorQuestion').classList.add('hidden'); }
+
+
+        // GAME 3: GHÉP KIẾN THỨC
+        let matchLeftItems = [];
+        let matchRightItems = [];
+        let selectedLeft = null;
+        let selectedRight = null;
+        let matchScoreGame = 0;
+
+        function initMatchGame() {
+            matchScoreGame = 0;
+            document.getElementById('matchScore').innerText = matchScoreGame;
+            
+            // Lấy 5 cặp ngẫu nhiên
+            let pairs = [...KNOWLEDGE_PAIRS].sort(()=>0.5-Math.random()).slice(0,5);
+            matchLeftItems = pairs.map((p, i) => ({ id: i, text: p.term }));
+            matchRightItems = pairs.map((p, i) => ({ id: i, text: p.def }));
+            
+            matchLeftItems.sort(()=>0.5-Math.random());
+            matchRightItems.sort(()=>0.5-Math.random());
+            
+            renderMatch();
+        }
+
+        function renderMatch() {
+            const leftCol = document.getElementById('matchLeft');
+            const rightCol = document.getElementById('matchRight');
+            leftCol.innerHTML = ''; rightCol.innerHTML = '';
+
+            matchLeftItems.forEach(item => {
+                leftCol.innerHTML += `<button id="mL_${item.id}" onclick="selectMatch('L', ${item.id})" class="btn-3d p-3 bg-teal-100 text-teal-800 font-bold rounded-lg text-sm border-2 border-teal-200 shadow-[0_3px_0_0_#99f6e4]">${item.text}</button>`;
+            });
+            matchRightItems.forEach(item => {
+                rightCol.innerHTML += `<button id="mR_${item.id}" onclick="selectMatch('R', ${item.id})" class="btn-3d p-3 bg-amber-100 text-amber-800 font-bold rounded-lg text-sm border-2 border-amber-200 shadow-[0_3px_0_0_#fde68a]">${item.text}</button>`;
+            });
+        }
+
+        function selectMatch(side, id) {
+            if(side === 'L') {
+                if(selectedLeft !== null) document.getElementById(`mL_${selectedLeft}`).classList.remove('ring-4', 'ring-teal-500');
+                selectedLeft = id;
+                document.getElementById(`mL_${id}`).classList.add('ring-4', 'ring-teal-500');
+            } else {
+                if(selectedRight !== null) document.getElementById(`mR_${selectedRight}`).classList.remove('ring-4', 'ring-amber-500');
+                selectedRight = id;
+                document.getElementById(`mR_${id}`).classList.add('ring-4', 'ring-amber-500');
+            }
+
+            if(selectedLeft !== null && selectedRight !== null) {
+                if(selectedLeft === selectedRight) {
+                    // Đúng
+                    document.getElementById(`mL_${selectedLeft}`).style.visibility = 'hidden';
+                    document.getElementById(`mR_${selectedRight}`).style.visibility = 'hidden';
+                    matchScoreGame++;
+                    addScore(10);
+                    document.getElementById('matchScore').innerText = matchScoreGame;
+                    if(matchScoreGame === 5) setTimeout(()=>alert("Chúc mừng bạn đã ghép xong!"), 500);
+                } else {
+                    // Sai
+                    const btnL = document.getElementById(`mL_${selectedLeft}`);
+                    const btnR = document.getElementById(`mR_${selectedRight}`);
+                    btnL.classList.add('shake', 'bg-red-200');
+                    btnR.classList.add('shake', 'bg-red-200');
+                    setTimeout(() => {
+                        btnL.classList.remove('shake', 'bg-red-200', 'ring-4', 'ring-teal-500');
+                        btnR.classList.remove('shake', 'bg-red-200', 'ring-4', 'ring-amber-500');
+                    }, 500);
+                }
+                selectedLeft = null;
+                selectedRight = null;
+            }
+        }
+    </script>
+</body>
+</html>
